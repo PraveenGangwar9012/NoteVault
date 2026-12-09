@@ -5,6 +5,7 @@ import {
   BookOpen,
   Calendar,
   Download,
+  Eye,
   FileText,
   Flag,
   GraduationCap,
@@ -18,6 +19,8 @@ import { StatusIndicator } from './BrowseNotesView';
 import { InteractiveHeading, SectionFrame } from './SectionFrame';
 import { AiStudyVisual, SubjectVisualIllustration } from './SectionVisuals';
 import { resolveSubjectVisual } from '../utils/sectionThemes';
+import { PdfPreviewModal } from './PdfPreviewModal';
+import { canPreviewAsPdf } from '../utils/pdfPreviewLogic';
 
 interface NoteDetailsViewProps {
   note: NoteRecord;
@@ -36,6 +39,8 @@ export const NoteDetailsView: React.FC<NoteDetailsViewProps> = ({
   onDownload,
   onSubmitReport,
 }) => {
+  const [pdfPreviewOpen, setPdfPreviewOpen] = useState(false);
+
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reportError, setReportError] = useState<string | null>(null);
@@ -44,6 +49,8 @@ export const NoteDetailsView: React.FC<NoteDetailsViewProps> = ({
   const [studyLoading, setStudyLoading] = useState(false);
   const [studyError, setStudyError] = useState<string | null>(null);
   const [studyGuide, setStudyGuide] = useState<StudyHelperResult | null>(null);
+
+  const pdfCapability = canPreviewAsPdf(note);
 
   const uploadDateLabel = new Date(note.created_at).toLocaleDateString('en-US', {
     year: 'numeric',
@@ -137,10 +144,22 @@ export const NoteDetailsView: React.FC<NoteDetailsViewProps> = ({
         </button>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          {pdfCapability.supported && (
+            <button
+              type="button"
+              onClick={() => setPdfPreviewOpen(true)}
+              data-testid="open-pdf-preview-btn"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border border-indigo-200 dark:border-cyan-500/40 bg-indigo-50/80 dark:bg-cyan-500/10 text-indigo-700 dark:text-cyan-300 hover:bg-indigo-100/90 dark:hover:bg-cyan-500/20 transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Eye className="w-4 h-4" />
+              Preview PDF
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => onDownload(note)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#5E5CE6] hover:bg-[#4F46E5] text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-[#5E5CE6] hover:bg-[#4F46E5] text-white transition-colors whitespace-nowrap cursor-pointer"
           >
             <Download className="w-4 h-4" />
             Download Note
@@ -192,7 +211,19 @@ export const NoteDetailsView: React.FC<NoteDetailsViewProps> = ({
                   {note.pages ?? 18} pages · {(note.file_size_kb / 1024).toFixed(2)} MB
                 </span>
               </div>
-              <StatusIndicator status={note.status} />
+              <div className="flex items-center gap-3">
+                {pdfCapability.supported && (
+                  <button
+                    type="button"
+                    onClick={() => setPdfPreviewOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-cyan-400 hover:underline underline-offset-2 whitespace-nowrap cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5" />
+                    Open PDF Viewer
+                  </button>
+                )}
+                <StatusIndicator status={note.status} />
+              </div>
             </div>
 
             {/* Simulated Academic Paper Sheet */}
@@ -499,6 +530,13 @@ export const NoteDetailsView: React.FC<NoteDetailsViewProps> = ({
           </div>
         </div>
       )}
+      {/* In-Browser PDF Previewer Modal */}
+      <PdfPreviewModal
+        open={pdfPreviewOpen}
+        note={note}
+        onClose={() => setPdfPreviewOpen(false)}
+        onDownload={onDownload}
+      />
     </div>
   );
 };

@@ -42,25 +42,72 @@ const avatarUpload = multer({
   },
 });
 
-function buildMinimalValidPdf(title: string, subtitle: string, bodyLines: string[]): Buffer {
+function buildMinimalValidPdf(
+  title: string,
+  subtitle: string,
+  pagesContent: { heading: string; lines: string[] }[]
+): Buffer {
   const safeText = (str: string) =>
-    str.replace(/[\\()]/g, '\\$&').replace(/[^\x20-\x7E]/g, ' ').slice(0, 90);
+    str.replace(/[\\()]/g, '\\$&').replace(/[^\x20-\x7E]/g, ' ').slice(0, 88);
 
-  const lines = [
-    `BT /F1 16 Tf 50 760 Td (${safeText(title)}) Tj ET`,
-    `BT /F1 11 Tf 50 735 Td (${safeText(subtitle)}) Tj ET`,
-    ...bodyLines.slice(0, 12).map((line, i) => {
-      const y = 700 - i * 22;
-      return `BT /F1 10 Tf 50 ${y} Td (${safeText(line)}) Tj ET`;
-    }),
-  ].join('\n');
+  const safePages =
+    pagesContent.length > 0
+      ? pagesContent
+      : [{ heading: 'Study Notes', lines: ['Verified course packet.'] }];
+
+  // Objects:
+  // 1: Catalog, 2: Pages, 3: Helvetica Regular, 4: Helvetica Bold
+  // Then for each page i: (5 + i*2) = Page object, (6 + i*2) = Content stream
+  const pageObjNums: number[] = [];
+  const pageObjects: string[] = [];
+
+  safePages.forEach((pg, pageIdx) => {
+    const pageObjNum = 5 + pageIdx * 2;
+    const streamObjNum = 6 + pageIdx * 2;
+    pageObjNums.push(pageObjNum);
+
+    const commands: string[] = [
+      // Top indigo accent bar
+      '0.31 0.27 0.90 rg 42 746 528 4 re f',
+      // Brand header
+      '0.31 0.27 0.90 rg',
+      `BT /F2 10 Tf 42 758 Td (NOTEVAULT ACADEMIC REPOSITORY  |  VERIFIED STUDY PACKET) Tj ET`,
+      // Main title & subtitle
+      '0.06 0.09 0.16 rg',
+      `BT /F2 17 Tf 42 718 Td (${safeText(title)}) Tj ET`,
+      '0.39 0.45 0.55 rg',
+      `BT /F1 10 Tf 42 698 Td (${safeText(subtitle)}) Tj ET`,
+      // Divider rule
+      '0.85 0.88 0.92 RG 0.8 w 42 686 m 570 686 l S',
+      // Page section heading
+      '0.12 0.16 0.23 rg',
+      `BT /F2 13 Tf 42 658 Td (${safeText(pg.heading)}) Tj ET`,
+      '0.20 0.25 0.33 rg',
+      ...pg.lines.slice(0, 22).map((line, i) => {
+        const y = 630 - i * 24;
+        return `BT /F1 11 Tf 48 ${y} Td (${safeText(line)}) Tj ET`;
+      }),
+      // Footer rule and page counter
+      '0.85 0.88 0.92 RG 0.6 w 42 58 m 570 58 l S',
+      '0.45 0.51 0.60 rg',
+      `BT /F1 9 Tf 42 42 Td (Reviewed by Department Class Representatives  -  Page ${pageIdx + 1} of ${safePages.length}) Tj ET`,
+    ];
+
+    const streamBody = commands.join('\n');
+    pageObjects.push(
+      `${pageObjNum} 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${streamObjNum} 0 R >> endobj`
+    );
+    pageObjects.push(
+      `${streamObjNum} 0 obj << /Length ${Buffer.byteLength(streamBody, 'utf8')} >> stream\n${streamBody}\nendstream endobj`
+    );
+  });
 
   const objects: string[] = [
     '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj',
-    '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj',
-    '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >> endobj',
-    '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
-    `5 0 obj << /Length ${Buffer.byteLength(lines, 'utf8')} >> stream\n${lines}\nendstream endobj`,
+    `2 0 obj << /Type /Pages /Kids [${pageObjNums.map((n) => `${n} 0 R`).join(' ')}] /Count ${pageObjNums.length} >> endobj`,
+    '3 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> endobj',
+    '4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >> endobj',
+    ...pageObjects,
   ];
 
   let pdf = '%PDF-1.4\n';
@@ -81,6 +128,53 @@ function buildMinimalValidPdf(title: string, subtitle: string, bodyLines: string
 // Health check
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
+});
+
+// Token-gated private artifact export (not linked in website UI)
+app.get('/api/private-export/:artifact', (req, res) => {
+  const tokenPath = path.resolve(UPLOAD_DIR, '.export_token');
+  if (!fs.existsSync(tokenPath)) {
+    res.status(403).json({ ok: false, error: 'Export unavailable.' });
+    return;
+  }
+
+  const expectedToken = fs.readFileSync(tokenPath, 'utf8').trim();
+  const providedToken = String(req.query.token ?? '').trim();
+  const expectedBuf = Buffer.from(expectedToken, 'utf8');
+  const providedBuf = Buffer.from(providedToken, 'utf8');
+  if (
+    expectedBuf.length === 0 ||
+    expectedBuf.length !== providedBuf.length ||
+    !crypto.timingSafeEqual(expectedBuf, providedBuf)
+  ) {
+    res.status(403).json({ ok: false, error: 'Invalid or missing download token.' });
+    return;
+  }
+
+  const artifactMap: Record<string, { file: string; contentType: string; downloadName: string }> = {
+    website: {
+      file: path.resolve(process.cwd(), 'NoteVault_Full_Website.zip'),
+      contentType: 'application/zip',
+      downloadName: 'NoteVault_Full_Website.zip',
+    },
+    report: {
+      file: path.resolve(process.cwd(), 'NoteVault_Project_Report.docx'),
+      contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      downloadName: 'NoteVault_Project_Report.docx',
+    },
+  };
+
+  const entry = artifactMap[String(req.params.artifact ?? '')];
+  if (!entry || !fs.existsSync(entry.file)) {
+    res.status(404).json({ ok: false, error: 'Requested export file not found.' });
+    return;
+  }
+
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Type', entry.contentType);
+  res.setHeader('Content-Disposition', `attachment; filename="${entry.downloadName}"`);
+  res.sendFile(entry.file);
 });
 
 // Strict Server-Side Magic-Byte File Upload Validation & Storage
@@ -157,15 +251,21 @@ app.get('/api/files/:filename', (req, res) => {
     return;
   }
 
+  const isInline = req.query.inline === '1' || req.query.inline === 'true';
+  const disposition = isInline ? 'inline' : 'attachment';
+
   res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (fs.existsSync(resolvedPath)) {
-    res.setHeader('Content-Disposition', `attachment; filename="${rawName}"`);
+    if (path.extname(rawName).toLowerCase() === '.pdf') {
+      res.setHeader('Content-Type', 'application/pdf');
+    }
+    res.setHeader('Content-Disposition', `${disposition}; filename="${rawName}"`);
     res.sendFile(resolvedPath);
     return;
   }
 
-  // Generate a genuine PDF study packet on-the-fly for seeded university sample notes
+  // Generate a genuine 2-page PDF study packet on-the-fly for seeded university sample notes
   if (rawName.startsWith('seed_')) {
     const cleanTitle = rawName
       .replace(/^seed_/, '')
@@ -173,22 +273,45 @@ app.get('/api/files/:filename', (req, res) => {
       .replace(/_/g, ' ')
       .toUpperCase();
     const pdfBuffer = buildMinimalValidPdf(
-      `NoteVault University Packet: ${cleanTitle}`,
-      'Verified Course Material - Digital Notes Sharing Platform',
+      `Study Packet: ${cleanTitle}`,
+      `Document Ref: ${rawName}  |  Verified Academic Notes Export`,
       [
-        'Document Reference: ' + rawName,
-        'Format: Verified PDF Export',
-        'Included Sections:',
-        '  1. Core theoretical definitions and derivations',
-        '  2. Step-by-step worked university examination examples',
-        '  3. Formula sheet and high-yield revision checklist',
-        'Reviewed and approved by Department Class Representatives.',
+        {
+          heading: '1. Core Syllabus Definitions & Conceptual Foundations',
+          lines: [
+            '- Formal definitions, boundary conditions, and invariant properties for this unit.',
+            '- Structured breakdown aligned with university semester examination rubrics.',
+            '- Key terminology, notation standards, and prerequisite links to prior units.',
+            '- Comparative analysis of standard algorithms, models, and system architectures.',
+            '- Common conceptual pitfalls highlighted by faculty reviewers and top scorers.',
+            '',
+            'Key Study Strategy:',
+            '  1) Derive each core theorem from first principles before memorizing shortcuts.',
+            '  2) Annotate time/space complexity and failure modes for every method.',
+            '  3) Practice drawing clean, labelled block and state diagrams under exam timing.',
+          ],
+        },
+        {
+          heading: '2. Worked Examination Examples & Revision Checklist',
+          lines: [
+            'Worked Exam Walkthrough:',
+            '  Step A: Identify givens, constraints, and edge cases from the problem statement.',
+            '  Step B: Apply the canonical formula or trace table step by step.',
+            '  Step C: Verify output bounds, invariants, and complexity annotations.',
+            '',
+            'High-Yield Revision Checklist:',
+            '  [x] Core equations & complexity bounds verified against syllabus',
+            '  [x] Boundary and degenerate test cases traced',
+            '  [x] Past 5-year university paper patterns reviewed',
+            '  [x] Peer-moderated and approved via NoteVault Review Queue',
+          ],
+        },
       ]
     );
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
       'Content-Disposition',
-      `attachment; filename="${rawName.replace(/\.(docx|pptx)$/i, '.pdf')}"`
+      `${disposition}; filename="${rawName.replace(/\.(docx|pptx)$/i, '.pdf')}"`
     );
     res.send(pdfBuffer);
     return;
