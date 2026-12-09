@@ -1,0 +1,8 @@
+{
+  "name": "NoteVault — Digital Notes Sharing Platform",
+  "description": "University digital notes sharing platform with dual-theme analytics dashboard, magic-byte upload security validation, Class Representative moderation queue, and AI-assisted study summaries.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

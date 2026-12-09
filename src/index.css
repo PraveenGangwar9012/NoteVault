@@ -1,0 +1,451 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    color: #0f172a;
+    background-color: #eef2ff;
+  }
+
+  html.dark {
+    color: #f1f5f9;
+    background-color: #0b0f19;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.nv-backdrop {
+  background: linear-gradient(135deg, #f1f0fe 0%, #edf4ff 48%, #f6f7fb 100%);
+}
+
+.dark .nv-backdrop {
+  background: radial-gradient(circle at 12% 8%, rgba(79, 70, 229, 0.16), transparent 42%),
+    radial-gradient(circle at 88% 12%, rgba(6, 182, 212, 0.12), transparent 38%),
+    #0b0f19;
+}
+
+.nv-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.dark .nv-card {
+  background: linear-gradient(160deg, rgba(19, 24, 38, 0.92), rgba(15, 23, 42, 0.86));
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.08), 0 12px 32px -16px rgba(2, 6, 23, 0.75);
+  backdrop-filter: blur(12px);
+}
+
+.nv-card-highlight {
+  background: linear-gradient(135deg, #4f46e5 0%, #5e5ce6 55%, #3b82f6 100%);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  border-radius: 16px;
+}
+
+.dark .nv-card-highlight {
+  background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 52%, #0ea5e9 100%);
+  border: 1px solid rgba(34, 211, 238, 0.35);
+  box-shadow: 0 14px 36px -14px rgba(79, 70, 229, 0.55);
+}
+
+.nv-tabular {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+/* Accessible focus ring */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+.dark button:focus-visible,
+.dark a:focus-visible,
+.dark input:focus-visible,
+.dark select:focus-visible,
+.dark textarea:focus-visible {
+  outline-color: #22d3ee;
+}
+
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 1rem 1rem;
+}
+
+.dark select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Ambient cursor-following light halo (Light & Dark themes) */
+.nv-ambient-cursor {
+  --cursor-x: 50vw;
+  --cursor-y: 35vh;
+  --cursor-opacity: 0;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: var(--cursor-opacity);
+  transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  background:
+    radial-gradient(
+      420px circle at var(--cursor-x) var(--cursor-y),
+      rgba(94, 92, 230, 0.14),
+      rgba(56, 189, 248, 0.06) 44%,
+      transparent 72%
+    );
+}
+
+.dark .nv-ambient-cursor {
+  background:
+    radial-gradient(
+      480px circle at var(--cursor-x) var(--cursor-y),
+      rgba(99, 102, 241, 0.2),
+      rgba(34, 211, 238, 0.1) 42%,
+      transparent 74%
+    );
+  mix-blend-mode: screen;
+}
+
+/* Subtle interactive surface sheen on analytics cards */
+.nv-card-interactive {
+  position: relative;
+  overflow: hidden;
+}
+
+.nv-card-interactive::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    320px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(94, 92, 230, 0.08),
+    transparent 65%
+  );
+}
+
+.dark .nv-card-interactive::before {
+  background: radial-gradient(
+    340px circle at var(--card-x, 50%) var(--card-y, 50%),
+    rgba(34, 211, 238, 0.11),
+    rgba(99, 102, 241, 0.06) 45%,
+    transparent 70%
+  );
+}
+
+.nv-card-interactive:hover::before {
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Section Pop-Out Elevation + Dual-Side Neon Frame Glow
+   ========================================================================== */
+.nv-section-frame {
+  --neon-a: #6366f1;
+  --neon-b: #22d3ee;
+  --neon-glow-a: rgba(99, 102, 241, 0.42);
+  --neon-glow-b: rgba(34, 211, 238, 0.42);
+  position: relative;
+  transform: translateY(0) scale(1);
+  will-change: transform;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 240ms ease;
+}
+
+.nv-section-frame[data-neon='violet-magenta'] {
+  --neon-a: #8b5cf6;
+  --neon-b: #ec4899;
+  --neon-glow-a: rgba(139, 92, 246, 0.44);
+  --neon-glow-b: rgba(236, 72, 153, 0.44);
+}
+
+.nv-section-frame[data-neon='emerald-cyan'] {
+  --neon-a: #10b981;
+  --neon-b: #22d3ee;
+  --neon-glow-a: rgba(16, 185, 129, 0.42);
+  --neon-glow-b: rgba(34, 211, 238, 0.42);
+}
+
+.nv-section-frame[data-neon='amber-rose'] {
+  --neon-a: #f59e0b;
+  --neon-b: #f43f5e;
+  --neon-glow-a: rgba(245, 158, 11, 0.42);
+  --neon-glow-b: rgba(244, 63, 94, 0.42);
+}
+
+.nv-section-frame[data-neon='sky-indigo'] {
+  --neon-a: #0ea5e9;
+  --neon-b: #6366f1;
+  --neon-glow-a: rgba(14, 165, 233, 0.42);
+  --neon-glow-b: rgba(99, 102, 241, 0.42);
+}
+
+/* Dual-side luminous neon rails (left & right edges of the section frame) */
+.nv-neon-edge {
+  position: absolute;
+  top: 12%;
+  bottom: 12%;
+  width: 3px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.58;
+  transition:
+    opacity 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 240ms ease;
+}
+
+.nv-neon-edge-left {
+  left: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--neon-a) 26%,
+    var(--neon-b) 74%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 10px var(--neon-glow-a),
+    0 0 22px var(--neon-glow-b);
+}
+
+.nv-neon-edge-right {
+  right: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--neon-b) 26%,
+    var(--neon-a) 74%,
+    transparent 100%
+  );
+  box-shadow:
+    0 0 10px var(--neon-glow-b),
+    0 0 22px var(--neon-glow-a);
+}
+
+/* Reached in viewport -> gentle tactile pop-out + intensified side neon */
+.nv-section-frame[data-reached='true'] {
+  transform: translateY(-2px) scale(1.004);
+  box-shadow:
+    -6px 0 18px -10px var(--neon-glow-a),
+    6px 0 18px -10px var(--neon-glow-b),
+    0 12px 26px -16px rgba(15, 23, 42, 0.14);
+}
+
+.dark .nv-section-frame[data-reached='true'] {
+  box-shadow:
+    -12px 0 30px -12px var(--neon-glow-a),
+    12px 0 30px -12px var(--neon-glow-b),
+    0 20px 42px -18px rgba(2, 6, 23, 0.9);
+}
+
+.nv-section-frame[data-reached='true'] > .nv-neon-edge {
+  opacity: 0.88;
+  transform: scaleY(1.06);
+}
+
+/* Active pointer hover or keyboard focus -> stronger pop-out + bright neon side bloom */
+.nv-section-frame:hover,
+.nv-section-frame:focus-within {
+  transform: translateY(-5px) scale(1.009);
+  border-color: var(--neon-a);
+  box-shadow:
+    -10px 0 24px -8px var(--neon-glow-a),
+    10px 0 24px -8px var(--neon-glow-b),
+    0 18px 36px -16px rgba(15, 23, 42, 0.2);
+}
+
+.dark .nv-section-frame:hover,
+.dark .nv-section-frame:focus-within {
+  border-color: var(--neon-b);
+  box-shadow:
+    -16px 0 38px -8px var(--neon-glow-a),
+    16px 0 38px -8px var(--neon-glow-b),
+    0 24px 48px -16px rgba(2, 6, 23, 0.95);
+}
+
+.nv-section-frame:hover > .nv-neon-edge,
+.nv-section-frame:focus-within > .nv-neon-edge {
+  opacity: 1;
+  transform: scaleY(1.14);
+  filter: brightness(1.18);
+}
+
+/* ==========================================================================
+   Interactive Kinetic Typography
+   ========================================================================== */
+.nv-interactive-heading {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  width: fit-content;
+}
+
+.nv-interactive-heading-text {
+  display: inline-block;
+  transition:
+    letter-spacing 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nv-interactive-heading-bar {
+  display: block;
+  height: 2px;
+  width: 100%;
+  margin-top: 3px;
+  border-radius: 999px;
+  transform-origin: left center;
+  transform: scaleX(0.24);
+  opacity: 0.65;
+  background: linear-gradient(90deg, var(--neon-a, #6366f1), var(--neon-b, #22d3ee));
+  transition:
+    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms ease;
+}
+
+.nv-section-frame[data-reached='true'] .nv-interactive-heading-bar {
+  transform: scaleX(0.55);
+  opacity: 0.85;
+}
+
+.nv-section-frame:hover .nv-interactive-heading-text,
+.nv-interactive-heading:hover .nv-interactive-heading-text {
+  letter-spacing: 0.015em;
+  transform: translateX(2px);
+  background: linear-gradient(95deg, var(--neon-a, #4f46e5), var(--neon-b, #06b6d4));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .nv-section-frame:hover .nv-interactive-heading-text,
+.dark .nv-interactive-heading:hover .nv-interactive-heading-text {
+  background: linear-gradient(95deg, #ffffff 0%, var(--neon-b, #22d3ee) 55%, var(--neon-a, #818cf8) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.nv-section-frame:hover .nv-interactive-heading-bar,
+.nv-interactive-heading:hover .nv-interactive-heading-bar {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+/* Interactive KPI metrics */
+.nv-interactive-metric {
+  display: inline-block;
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    text-shadow 220ms ease;
+}
+
+.nv-section-frame:hover .nv-interactive-metric,
+.nv-section-frame:focus-within .nv-interactive-metric {
+  transform: scale(1.06) translateX(2px);
+}
+
+.dark .nv-section-frame:hover .nv-interactive-metric,
+.dark .nv-section-frame:focus-within .nv-interactive-metric {
+  text-shadow: 0 0 18px var(--neon-glow-b);
+}
+
+/* Interactive note titles (animated sliding underline) */
+.nv-interactive-link {
+  position: relative;
+  background-image: linear-gradient(90deg, var(--neon-a, #4f46e5), var(--neon-b, #22d3ee));
+  background-size: 0% 1.5px;
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  transition:
+    background-size 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms ease,
+    letter-spacing 200ms ease;
+}
+
+.nv-interactive-link:hover {
+  background-size: 100% 1.5px;
+  letter-spacing: 0.008em;
+}
+
+/* ==========================================================================
+   Section Visual Micro-Animations (Triggered on Hover / Reach)
+   ========================================================================== */
+.nv-section-visual {
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nv-section-frame:hover .nv-section-visual {
+  transform: scale(1.06);
+}
+
+.nv-visual-float {
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nv-section-frame:hover .nv-visual-float,
+.nv-section-frame[data-reached='true'] .nv-visual-float {
+  transform: translateY(-2px);
+}
+
+@keyframes nvScanSweep {
+  0%, 100% {
+    transform: translateY(-7px);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateY(9px);
+    opacity: 1;
+  }
+}
+
+.nv-section-frame:hover .nv-visual-scan,
+.nv-section-frame[data-reached='true'] .nv-visual-scan {
+  animation: nvScanSweep 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-ambient-cursor,
+  .nv-card-interactive::before {
+    display: none;
+  }
+  .nv-section-frame,
+  .nv-section-frame[data-reached='true'],
+  .nv-section-frame:hover,
+  .nv-section-frame:focus-within,
+  .nv-interactive-heading-text,
+  .nv-interactive-metric,
+  .nv-section-visual,
+  .nv-visual-float,
+  .nv-visual-scan {
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

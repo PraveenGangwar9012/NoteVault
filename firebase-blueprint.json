@@ -1,0 +1,502 @@
+{
+  "entities": {
+    "Note": {
+      "title": "Note",
+      "description": "University lecture note uploaded by a student contributor and moderated by Class Representatives.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for the note."
+        },
+        "uploader_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the uploader."
+        },
+        "uploader_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the student contributor."
+        },
+        "course": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "University degree or program (e.g., B.Tech Computer Engineering)."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Academic subject name."
+        },
+        "semester": {
+          "type": "integer",
+          "description": "Academic semester number from 1 to 8."
+        },
+        "unit": {
+          "type": "integer",
+          "description": "Syllabus unit number from 1 to 5."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180,
+          "description": "Descriptive title of the lecture note."
+        },
+        "storage_path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Validated storage path or server file reference."
+        },
+        "file_type": {
+          "type": "string",
+          "enum": ["pdf", "docx", "pptx"],
+          "description": "Verified document format."
+        },
+        "file_size_kb": {
+          "type": "integer",
+          "description": "Document file size in kilobytes."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Approved", "Pending", "Rejected"],
+          "description": "Moderation status controlled by Class Representatives."
+        },
+        "summary_preview": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1200,
+          "description": "Excerpt or outline of the note content."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the note was created."
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": [
+        "id",
+        "uploader_id",
+        "uploader_name",
+        "course",
+        "subject",
+        "semester",
+        "unit",
+        "title",
+        "storage_path",
+        "file_type",
+        "file_size_kb",
+        "status",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "User bookmark linking a student to a saved note.",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner UID."
+        },
+        "note_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced note ID."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when bookmarked."
+        }
+      },
+      "required": ["user_id", "note_id", "created_at"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Flagged issue submitted by a student for Class Representative review.",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "UID of the reporting user."
+        },
+        "reporter_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Display name of the reporter."
+        },
+        "note_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Referenced note ID."
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "Explanation of why the note was reported."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Open", "Resolved"],
+          "description": "Resolution status."
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when reported."
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "user_id",
+        "reporter_name",
+        "note_id",
+        "reason",
+        "status",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Private profile preferences and onboarding state stored strictly per owner.",
+      "type": "object",
+      "properties": {
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "department": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "semester": {
+          "type": "integer"
+        },
+        "onboarding_completed": {
+          "type": "boolean"
+        },
+        "requested_role": {
+          "type": "string",
+          "enum": ["Student Contributor", "Class Representative"]
+        },
+        "dob": {
+          "type": "string",
+          "maxLength": 10,
+          "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$",
+          "description": "Optional date of birth in YYYY-MM-DD format."
+        },
+        "roll_number": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional university roll number or student ID."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Optional contact phone number."
+        },
+        "bio": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Optional short academic bio or study focus."
+        },
+        "avatar_url": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional compact profile photo URL or uploaded avatar endpoint path."
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "display_name",
+        "email",
+        "department",
+        "semester",
+        "onboarding_completed",
+        "requested_role",
+        "updated_at"
+      ]
+    },
+    "ClassRepAppeal": {
+      "title": "ClassRepAppeal",
+      "description": "Application submitted by a student during onboarding or settings appealing for Class Representative moderation access.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "applicant_uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "applicant_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "applicant_email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "course": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "semester": {
+          "type": "integer"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 400
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "Declined"]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "applicant_uid",
+        "applicant_name",
+        "applicant_email",
+        "course",
+        "semester",
+        "reason",
+        "status",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    "ClassRepInvite": {
+      "title": "ClassRepInvite",
+      "description": "Email-based Class Representative assignment created by the owner or an existing Class Representative.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "course": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "assigned_by": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "email", "display_name", "course", "assigned_by", "created_at"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Active Class Representative grant keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "course": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "assigned_by": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "invite_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "display_name", "course", "assigned_by", "created_at"]
+    },
+    "CustomSubject": {
+      "title": "CustomSubject",
+      "description": "Student-contributed academic subject shared across Upload Notes and Browse Notes filters.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "course": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "created_by_uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "created_by_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "course",
+        "created_by_uid",
+        "created_by_name",
+        "created_at"
+      ]
+    }
+  },
+  "firestore": {
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/Note" },
+      "description": "Shared university lecture notes with moderation status."
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/Bookmark" },
+      "description": "Student-owned bookmarks keyed by {userId}_{noteId}."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports submitted against notes for Class Representatives."
+    },
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "description": "Owner-isolated user preferences, onboarding status, and department metadata."
+    },
+    "/class_rep_appeals/{appealId}": {
+      "schema": { "$ref": "#/entities/ClassRepAppeal" },
+      "description": "Student appeals requesting Class Representative moderation privileges."
+    },
+    "/class_rep_invites/{inviteId}": {
+      "schema": { "$ref": "#/entities/ClassRepInvite" },
+      "description": "Pre-assigned Class Representative email invites created by authorized admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Active Class Representative grants keyed by Firebase Auth UID."
+    },
+    "/custom_subjects/{subjectId}": {
+      "schema": { "$ref": "#/entities/CustomSubject" },
+      "description": "Student-added custom subjects persisted for Upload Notes and Browse Notes."
+    }
+  }
+}
