@@ -255,6 +255,11 @@ export const SUBJECTS_BY_COURSE: Record<string, string[]> = {
   ],
 };
 
+const ASSET_BASE =
+  (typeof import.meta !== 'undefined' &&
+    (import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL) ||
+  '/';
+
 export const DEMO_USERS = {
   student: {
     uid: 'student_ananya_2026',
@@ -262,7 +267,7 @@ export const DEMO_USERS = {
     email: 'ananya.deshmukh@university.edu',
     department: 'B.Tech Computer Engineering',
     semester: 5,
-    avatar: '/src/assets/images/avatar_student_contributor_1796795362704.jpg',
+    avatar: `${ASSET_BASE}src/assets/images/avatar_student_contributor_1796795362704.jpg`,
   },
   classRep: {
     uid: 'classrep_rohan_2026',
@@ -270,7 +275,7 @@ export const DEMO_USERS = {
     email: 'meera.kulkarni@university.edu',
     department: 'B.Tech Computer Engineering',
     semester: 6,
-    avatar: '/src/assets/images/avatar_class_rep_1796795373473.jpg',
+    avatar: `${ASSET_BASE}src/assets/images/avatar_class_rep_1796795373473.jpg`,
   },
 } as const;
 
